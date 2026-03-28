@@ -24,15 +24,67 @@ export default [
     plugins: [
       resolve(),
       commonjs(),
-      typescript({ tsconfig: "./tsconfig.json" }),
+      typescript({
+        tsconfig: "./tsconfig.json",
+        declaration: true,
+        declarationDir: "dist/types",
+        emitDeclarationOnly: false,
+      }),
       postcss(),
     ],
-    external: ["react", "react-dom", "react-icons"],
+    external: [
+      "react",
+      "react-dom",
+      "react-icons",
+      "@mui/material",
+      "@emotion/react",
+      "@emotion/styled",
+      "@mdi/react",
+      "@mdi/js",
+      "react-bootstrap",
+    ],
   },
   {
     input: "dist/esm/types/index.d.ts",
     output: [{ file: "dist/index.d.ts", format: "esm" }],
     plugins: [dts()],
     external: [/\.css$/],
+  },
+  {
+    input: "src/extension/background.ts",
+    output: [
+      {
+        file: "chrome-extension/background.js",
+        format: "iife",
+        name: "ReactAccessibilityBackground",
+        sourcemap: true,
+      },
+    ],
+    plugins: [
+      resolve(),
+      commonjs(),
+      typescript({
+        tsconfig: "./tsconfig.extension.json",
+      }),
+    ],
+  },
+  {
+    input: "src/extension/contentScript.ts",
+    output: [
+      {
+        file: "chrome-extension/content-script.js",
+        format: "iife",
+        name: "ReactAccessibilityContentScript",
+        sourcemap: true,
+      },
+    ],
+    plugins: [
+      resolve(),
+      commonjs(),
+      typescript({
+        tsconfig: "./tsconfig.extension.json",
+      }),
+      postcss(),
+    ],
   },
 ];

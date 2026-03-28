@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "React Accessibility Extension",
+  "version": "1.0.0",
+  "description": "Injects an accessibility overlay into the active page on demand.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Toggle accessibility tools"
+  }
+}

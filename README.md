@@ -62,6 +62,21 @@ Disclaimer: It will not solve all accessibility issues in the application. Only 
 - `dark-contrast-border`: When the app is in `Dark Contrast`, if you want any component to have white border add this class to the classname of the component.
 - `light-contrast-border`: When the app is in `Light Contrast`, if you want any component to have black border add this class to the classname of the component.
 
+## Chrome Extension
+
+This repository now supports a second output target: a Chrome Manifest V3 extension that injects the accessibility controls into the active tab.
+
+### Build the extension
+
+- Run `npm run build`
+- Load the [`chrome-extension`](./chrome-extension) directory as an unpacked extension in Chrome
+
+### Extension behavior
+
+- The extension is action-triggered and injects only after the toolbar icon is clicked
+- The injected UI is isolated from the host page and stores its state in `chrome.storage.local`
+- The npm package API remains available for React applications
+
 ## Authors and acknowledgment
 
 - [Nahid Islam](https://github.com/nahid1991)

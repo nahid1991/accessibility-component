@@ -8,7 +8,10 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "copy": "rm -rf ./src/components/Accessibility/* && cp -R ../portal/src/components/Accessibility/* ./src/components/Accessibility/",
-    "rollup": "rollup -c",
+    "build": "rollup -c",
+    "build:package": "rollup -c",
+    "build:extension": "rollup -c",
+    "rollup": "npm run build",
     "patch": "npm version patch",
     "major": "npm version major",
     "publish": "npm publish"

@@ -10,28 +10,28 @@ const ReadingMask: React.FC<ReadingMaskProps> = ({ mousePosition = 0 }) => {
     <div
       className="reading-mask-parent"
       style={{
-        width: `${document.body.offsetWidth}px !important`,
+        width: `${document.body.offsetWidth}px`,
       }}
     >
       <div
         className="reading-mask"
         style={{
-          zIndex: "2147483647 !important",
-          width: "100vw !important",
+          zIndex: 2147483647,
+          width: "100vw",
           top: "0px",
-          height: `${mousePosition - 50}px`,
+          height: `${Math.max(mousePosition - 50, 0)}px`,
         }}
-      ></div>
+      />
       <div
         className="reading-mask"
         style={{
-          zIndex: "2147483647 !important",
-          width: "100vw !important",
-          height: `${document.body.offsetHeight - mousePosition}px`,
+          zIndex: 2147483647,
+          width: "100vw",
+          height: `${Math.max(document.body.offsetHeight - mousePosition, 0)}px`,
           marginTop: "100px",
           top: `${mousePosition - 50}px`,
         }}
-      ></div>
+      />
     </div>
   );
 };

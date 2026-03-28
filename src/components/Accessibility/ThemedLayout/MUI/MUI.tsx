@@ -4,7 +4,7 @@ import ReadingMask from "../../ReadingMask";
 import { Box, Button, Grid, Stack, Tooltip, Typography } from "@mui/material";
 import { mdiWheelchairAccessibility } from "@mdi/js";
 import PageStructure from "../../PageStructure/PageStructure";
-import { HeadingData } from "../../Accessibility";
+import { HeadingData } from "../../../../core/pageStructure";
 import { translation } from "../../Language";
 import { Feature, Types } from "../../types";
 
@@ -23,6 +23,7 @@ export interface MUIProps {
   language?: string;
   features?: Feature[];
   resetDisabled?: boolean;
+  wrapperRef?: React.Ref<HTMLDivElement>;
 }
 
 const MUI: React.FC<MUIProps> = React.forwardRef<HTMLDivElement, MUIProps>(
@@ -40,8 +41,9 @@ const MUI: React.FC<MUIProps> = React.forwardRef<HTMLDivElement, MUIProps>(
       language = "en",
       features = [],
       resetDisabled = false,
+      wrapperRef,
     },
-    ref,
+    _ref,
   ) => {
     const bigCursor =
       features.filter((f) => f.featureName === Types.BIG_CURSOR).length > 0 &&
@@ -58,7 +60,7 @@ const MUI: React.FC<MUIProps> = React.forwardRef<HTMLDivElement, MUIProps>(
           maxWidth: "100vw",
           minHeight: "100vh",
         }}
-        ref={ref}
+        ref={wrapperRef}
       >
         {readingMask && (
           <ReadingMask
@@ -101,7 +103,7 @@ const MUI: React.FC<MUIProps> = React.forwardRef<HTMLDivElement, MUIProps>(
                   }}
                 >
                   <Typography variant="caption">
-                    {translation[language].accessibilityMenu}(ctrl + u)
+                    {translation[language].accessibilityMenu}
                   </Typography>
                 </Grid>
                 <Grid item xs={4}>
