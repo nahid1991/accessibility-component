@@ -62,11 +62,7 @@ const MUI: React.FC<MUIProps> = React.forwardRef<HTMLDivElement, MUIProps>(
         }}
         ref={wrapperRef}
       >
-        {readingMask && (
-          <ReadingMask
-            mousePosition={mouseYPosition}
-          />
-        )}
+        {readingMask && <ReadingMask mousePosition={mouseYPosition} />}
         {isOpen && (
           <Grid
             className="left-bar"
@@ -146,7 +142,7 @@ const MUI: React.FC<MUIProps> = React.forwardRef<HTMLDivElement, MUIProps>(
                       height: "100%",
                     }}
                     className={`accessibility-button`}
-                    tabIndex={index+1}
+                    tabIndex={index + 1}
                   >
                     <Stack
                       direction="column"

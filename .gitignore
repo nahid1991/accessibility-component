@@ -2,3 +2,7 @@ node_modules
 dist
 .idea
 *.lock
+chrome-extension/background.js
+chrome-extension/background.js.map
+chrome-extension/content-script.js
+chrome-extension/content-script.js.map

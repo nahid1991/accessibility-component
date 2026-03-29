@@ -39,7 +39,11 @@ import {
   getScopedClassNames,
   hasAnyActiveFeature,
 } from "../../core/store";
-import { HeadingData, collectHeadings, collectLinks } from "../../core/pageStructure";
+import {
+  HeadingData,
+  collectHeadings,
+  collectLinks,
+} from "../../core/pageStructure";
 
 export interface AccessibilityProps {
   children?: React.ReactNode;

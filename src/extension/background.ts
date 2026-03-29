@@ -41,15 +41,11 @@ chrome.action.onClicked.addListener((tab: { id?: number; url?: string }) => {
       files: ["content-script.js"],
     })
     .catch((error: unknown) => {
-      const message =
-        error instanceof Error ? error.message : String(error);
-      console.error(
-        "Failed to inject accessibility extension",
-        {
-          tabId: tab.id,
-          url: tab.url,
-          message,
-        },
-      );
+      const message = error instanceof Error ? error.message : String(error);
+      console.error("Failed to inject accessibility extension", {
+        tabId: tab.id,
+        url: tab.url,
+        message,
+      });
     });
 });

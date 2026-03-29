@@ -6,7 +6,11 @@ import {
   createChromeStorageAdapter,
   hasAnyActiveFeature,
 } from "../core/store";
-import { HeadingData, collectHeadings, collectLinks } from "../core/pageStructure";
+import {
+  HeadingData,
+  collectHeadings,
+  collectLinks,
+} from "../core/pageStructure";
 
 declare const chrome: any;
 
@@ -76,7 +80,9 @@ function renderHeadingTree(headings: HeadingData[]): string {
     .map((heading) => {
       return `<div class="rap-ext-heading">
         <span class="rap-ext-heading__tag">${escapeHtml(heading.tagName)}</span>
-        <span>${escapeHtml(heading.innerText || heading.innerTexts.join(" "))}</span>
+        <span>${escapeHtml(
+          heading.innerText || heading.innerTexts.join(" "),
+        )}</span>
         ${renderHeadingTree(heading.children)}
       </div>`;
     })
@@ -137,17 +143,24 @@ async function mountExtension(): Promise<void> {
     const language = translation.en;
     const launcherOffset = panelOpen ? "340px" : "0";
     const readingMaskActive = featureState[Types.READING_MASK];
-    const pageStructureHtml =
-      pageStructureOpen
-        ? `<div class="rap-ext-modal" data-role="modal-backdrop">
-          <div class="rap-ext-modal__dialog" role="dialog" aria-modal="true" aria-label="${escapeHtml(language.pageStructure)}">
+    const pageStructureHtml = pageStructureOpen
+      ? `<div class="rap-ext-modal" data-role="modal-backdrop">
+          <div class="rap-ext-modal__dialog" role="dialog" aria-modal="true" aria-label="${escapeHtml(
+            language.pageStructure,
+          )}">
             <div class="rap-ext-modal__header">
-              <h2 class="rap-ext-panel__title">${escapeHtml(language.pageStructure)}</h2>
+              <h2 class="rap-ext-panel__title">${escapeHtml(
+                language.pageStructure,
+              )}</h2>
               <button type="button" class="rap-ext-modal__close" data-action="close-page-structure" aria-label="Close">×</button>
             </div>
             <div class="rap-ext-modal__tabs">
-              <button type="button" class="rap-ext-tab" data-action="tab-links" data-active="${pageTab === "links"}">${escapeHtml(language.links)}</button>
-              <button type="button" class="rap-ext-tab" data-action="tab-headings" data-active="${pageTab === "headings"}">${escapeHtml(language.headings)}</button>
+              <button type="button" class="rap-ext-tab" data-action="tab-links" data-active="${
+                pageTab === "links"
+              }">${escapeHtml(language.links)}</button>
+              <button type="button" class="rap-ext-tab" data-action="tab-headings" data-active="${
+                pageTab === "headings"
+              }">${escapeHtml(language.headings)}</button>
             </div>
             <div class="rap-ext-modal__content">
               ${
@@ -155,15 +168,21 @@ async function mountExtension(): Promise<void> {
                   ? `<div class="rap-ext-list">${links
                       .map((link) => {
                         const label = link.text || link.href;
-                        return `<a href="${escapeHtml(link.href)}" target="_blank" rel="noreferrer">${escapeHtml(label)}</a>`;
+                        return `<a href="${escapeHtml(
+                          link.href,
+                        )}" target="_blank" rel="noreferrer">${escapeHtml(
+                          label,
+                        )}</a>`;
                       })
                       .join("")}</div>`
-                  : `<div class="rap-ext-list">${renderHeadingTree(headings)}</div>`
+                  : `<div class="rap-ext-list">${renderHeadingTree(
+                      headings,
+                    )}</div>`
               }
             </div>
           </div>
         </div>`
-        : "";
+      : "";
 
     const featureButtons = featureOrder
       .map((feature) => {
@@ -177,13 +196,21 @@ async function mountExtension(): Promise<void> {
       .join("");
 
     root.innerHTML = `
-      <button type="button" class="rap-ext-launcher" style="left:${launcherOffset}" data-action="toggle-panel" aria-label="${escapeHtml(language.accessibilityMenu)}">♿</button>
+      <button type="button" class="rap-ext-launcher" style="left:${launcherOffset}" data-action="toggle-panel" aria-label="${escapeHtml(
+        language.accessibilityMenu,
+      )}">♿</button>
       ${
         panelOpen
-          ? `<aside class="rap-ext-panel" aria-label="${escapeHtml(language.accessibilityMenu)}">
+          ? `<aside class="rap-ext-panel" aria-label="${escapeHtml(
+              language.accessibilityMenu,
+            )}">
             <div class="rap-ext-panel__header">
-              <h1 class="rap-ext-panel__title">${escapeHtml(language.accessibilityMenu)}</h1>
-              <button type="button" class="rap-ext-reset" data-action="reset" ${!hasAnyActiveFeature(featureState) ? "disabled" : ""}>${escapeHtml(language.reset)}</button>
+              <h1 class="rap-ext-panel__title">${escapeHtml(
+                language.accessibilityMenu,
+              )}</h1>
+              <button type="button" class="rap-ext-reset" data-action="reset" ${
+                !hasAnyActiveFeature(featureState) ? "disabled" : ""
+              }>${escapeHtml(language.reset)}</button>
             </div>
             <div class="rap-ext-grid">${featureButtons}</div>
           </aside>`
@@ -191,8 +218,14 @@ async function mountExtension(): Promise<void> {
       }
       ${
         readingMaskActive
-          ? `<div class="rap-ext-mask" style="top:0;height:${Math.max(mouseYPosition - 50, 0)}px"></div>
-             <div class="rap-ext-mask" style="top:${Math.max(mouseYPosition + 50, 0)}px;bottom:0"></div>`
+          ? `<div class="rap-ext-mask" style="top:0;height:${Math.max(
+              mouseYPosition - 50,
+              0,
+            )}px"></div>
+             <div class="rap-ext-mask" style="top:${Math.max(
+               mouseYPosition + 50,
+               0,
+             )}px;bottom:0"></div>`
           : ""
       }
       ${pageStructureHtml}
@@ -210,37 +243,49 @@ async function mountExtension(): Promise<void> {
       });
     });
 
-    root.querySelector<HTMLElement>("[data-action='toggle-panel']")?.addEventListener("click", () => {
-      panelOpen = !panelOpen;
-      render();
-    });
+    root
+      .querySelector<HTMLElement>("[data-action='toggle-panel']")
+      ?.addEventListener("click", () => {
+        panelOpen = !panelOpen;
+        render();
+      });
 
-    root.querySelector<HTMLElement>("[data-action='reset']")?.addEventListener("click", () => {
-      pageStructureOpen = false;
-      void store.reset();
-    });
+    root
+      .querySelector<HTMLElement>("[data-action='reset']")
+      ?.addEventListener("click", () => {
+        pageStructureOpen = false;
+        void store.reset();
+      });
 
-    root.querySelector<HTMLElement>("[data-action='close-page-structure']")?.addEventListener("click", () => {
-      pageStructureOpen = false;
-      render();
-    });
-
-    root.querySelector<HTMLElement>("[data-action='tab-links']")?.addEventListener("click", () => {
-      pageTab = "links";
-      render();
-    });
-
-    root.querySelector<HTMLElement>("[data-action='tab-headings']")?.addEventListener("click", () => {
-      pageTab = "headings";
-      render();
-    });
-
-    root.querySelector<HTMLElement>("[data-role='modal-backdrop']")?.addEventListener("click", (event) => {
-      if (event.target === event.currentTarget) {
+    root
+      .querySelector<HTMLElement>("[data-action='close-page-structure']")
+      ?.addEventListener("click", () => {
         pageStructureOpen = false;
         render();
-      }
-    });
+      });
+
+    root
+      .querySelector<HTMLElement>("[data-action='tab-links']")
+      ?.addEventListener("click", () => {
+        pageTab = "links";
+        render();
+      });
+
+    root
+      .querySelector<HTMLElement>("[data-action='tab-headings']")
+      ?.addEventListener("click", () => {
+        pageTab = "headings";
+        render();
+      });
+
+    root
+      .querySelector<HTMLElement>("[data-role='modal-backdrop']")
+      ?.addEventListener("click", (event) => {
+        if (event.target === event.currentTarget) {
+          pageStructureOpen = false;
+          render();
+        }
+      });
   };
 
   const unsubscribe = store.subscribe((nextState) => {

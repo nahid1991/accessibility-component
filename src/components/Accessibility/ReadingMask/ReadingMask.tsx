@@ -27,7 +27,10 @@ const ReadingMask: React.FC<ReadingMaskProps> = ({ mousePosition = 0 }) => {
         style={{
           zIndex: 2147483647,
           width: "100vw",
-          height: `${Math.max(document.body.offsetHeight - mousePosition, 0)}px`,
+          height: `${Math.max(
+            document.body.offsetHeight - mousePosition,
+            0,
+          )}px`,
           marginTop: "100px",
           top: `${mousePosition - 50}px`,
         }}

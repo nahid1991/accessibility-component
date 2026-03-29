@@ -65,11 +65,7 @@ const Bootstrap: React.FC<BootstrapInterface> = React.forwardRef<
         }}
         ref={wrapperRef}
       >
-        {readingMask && (
-          <ReadingMask
-            mousePosition={mouseYPosition}
-          />
-        )}
+        {readingMask && <ReadingMask mousePosition={mouseYPosition} />}
         {isOpen && (
           <Container
             className="left-bar"
@@ -136,7 +132,7 @@ const Bootstrap: React.FC<BootstrapInterface> = React.forwardRef<
                       textOverflow: "ellipsis",
                     }}
                     aria-label={f.text}
-                    tabIndex={index+1}
+                    tabIndex={index + 1}
                   >
                     <Container>
                       <Row>

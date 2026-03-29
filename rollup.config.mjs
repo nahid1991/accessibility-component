@@ -6,7 +6,9 @@ import postcss from "rollup-plugin-postcss";
 
 import packageJson from "./package.json" assert { type: "json" };
 
-export default [
+const buildTarget = process.env.BUILD_TARGET ?? "all";
+
+const packageConfigs = [
   {
     input: "src/index.ts",
     output: [
@@ -50,6 +52,9 @@ export default [
     plugins: [dts()],
     external: [/\.css$/],
   },
+];
+
+const extensionConfigs = [
   {
     input: "src/extension/background.ts",
     output: [
@@ -88,3 +93,11 @@ export default [
     ],
   },
 ];
+
+const configGroups = {
+  all: [...packageConfigs, ...extensionConfigs],
+  package: packageConfigs,
+  extension: extensionConfigs,
+};
+
+export default configGroups[buildTarget] ?? configGroups.all;

@@ -36,7 +36,7 @@ export function collectLinks(
 function getHeadingData(node: HTMLElement): HeadingData {
   const nodeData: HeadingData = {
     tagName: node.tagName.toLowerCase(),
-    innerText: node.innerText,
+    innerText: node.innerText || node.textContent?.trim() || "",
     innerTexts: [],
     children: [],
   };

@@ -1,61 +1,71 @@
-body.rap-ext-body-dark-contrast * {
+body.rap-ext-body-dark-contrast > :not(#rap-ext-root),
+body.rap-ext-body-dark-contrast > :not(#rap-ext-root) * {
   background-color: #000 !important;
   color: #fff !important;
 }
 
-body.rap-ext-body-light-contrast * {
+body.rap-ext-body-light-contrast > :not(#rap-ext-root),
+body.rap-ext-body-light-contrast > :not(#rap-ext-root) * {
   background-color: #fff !important;
   color: #000 !important;
 }
 
-body.rap-ext-body-invert-color {
+body.rap-ext-body-invert-color > :not(#rap-ext-root) {
   filter: invert(100%) !important;
   -webkit-filter: invert(100%) !important;
 }
 
-body.rap-ext-effect-cursor,
-body.rap-ext-effect-cursor * {
+body.rap-ext-effect-cursor > :not(#rap-ext-root),
+body.rap-ext-effect-cursor > :not(#rap-ext-root) * {
   cursor: url(https://cdn.userway.org/widgetapp/images/arrow_w.svg), auto !important;
 }
 
-body.rap-ext-effect-highlight-link a {
+body.rap-ext-effect-highlight-link > :not(#rap-ext-root) a {
   background-color: #000 !important;
   color: #fff !important;
 }
 
-body.rap-ext-effect-hide-image * {
+body.rap-ext-effect-hide-image > :not(#rap-ext-root),
+body.rap-ext-effect-hide-image > :not(#rap-ext-root) * {
   background-image: none !important;
 }
 
-body.rap-ext-effect-hide-image img {
+body.rap-ext-effect-hide-image > :not(#rap-ext-root) img {
   opacity: 0 !important;
 }
 
-body.rap-ext-effect-increased-letter-space * {
+body.rap-ext-effect-increased-letter-space > :not(#rap-ext-root),
+body.rap-ext-effect-increased-letter-space > :not(#rap-ext-root) * {
   letter-spacing: 0.35rem !important;
 }
 
-body.rap-ext-effect-increased-line-height * {
+body.rap-ext-effect-increased-line-height > :not(#rap-ext-root),
+body.rap-ext-effect-increased-line-height > :not(#rap-ext-root) * {
   line-height: 2.2 !important;
 }
 
-body.rap-ext-effect-left-align * {
+body.rap-ext-effect-left-align > :not(#rap-ext-root),
+body.rap-ext-effect-left-align > :not(#rap-ext-root) * {
   text-align: left !important;
 }
 
-body.rap-ext-effect-right-align * {
+body.rap-ext-effect-right-align > :not(#rap-ext-root),
+body.rap-ext-effect-right-align > :not(#rap-ext-root) * {
   text-align: right !important;
 }
 
-body.rap-ext-effect-low-saturation * {
+body.rap-ext-effect-low-saturation > :not(#rap-ext-root),
+body.rap-ext-effect-low-saturation > :not(#rap-ext-root) * {
   filter: saturate(0.5) !important;
 }
 
-body.rap-ext-effect-high-saturation * {
+body.rap-ext-effect-high-saturation > :not(#rap-ext-root),
+body.rap-ext-effect-high-saturation > :not(#rap-ext-root) * {
   filter: saturate(3) !important;
 }
 
-body.rap-ext-effect-desaturation * {
+body.rap-ext-effect-desaturation > :not(#rap-ext-root),
+body.rap-ext-effect-desaturation > :not(#rap-ext-root) * {
   filter: saturate(0) !important;
 }
 

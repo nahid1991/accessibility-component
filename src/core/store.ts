@@ -287,10 +287,7 @@ export class AccessibilityStore {
   }
 }
 
-type LocalStorageLike = Pick<
-  Storage,
-  "getItem" | "setItem" | "removeItem"
->;
+type LocalStorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 export function createLocalStorageAdapter(
   storage: LocalStorageLike,
@@ -321,10 +318,7 @@ export function createLocalStorageAdapter(
 }
 
 type ChromeStorageArea = {
-  get(
-    keys: string[],
-    callback: (items: Record<string, unknown>) => void,
-  ): void;
+  get(keys: string[], callback: (items: Record<string, unknown>) => void): void;
   set(items: Record<string, unknown>, callback?: () => void): void;
   remove(keys: string[], callback?: () => void): void;
 };

@@ -5,5 +5,10 @@
     "declarationDir": null,
     "emitDeclarationOnly": false
   },
-  "include": ["src/extension/**/*", "src/core/**/*", "src/components/Accessibility/Language.ts", "src/components/Accessibility/types.ts"]
+  "include": [
+    "src/extension/**/*",
+    "src/core/**/*",
+    "src/components/Accessibility/Language.ts",
+    "src/components/Accessibility/types.ts"
+  ]
 }
