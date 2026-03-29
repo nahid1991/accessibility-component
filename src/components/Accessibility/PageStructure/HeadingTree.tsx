@@ -1,5 +1,5 @@
 import React from "react";
-import { HeadingData } from "../Accessibility";
+import { HeadingData } from "../../../core/pageStructure";
 import { Chip, Grid, Typography } from "@mui/material";
 
 interface HeadingTreeProps {

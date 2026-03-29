@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "React Accessibility Extension",
+  "version": "1.0.0",
+  "description": "Injects an accessibility overlay into the active page on demand.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Toggle accessibility tools",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  }
+}
