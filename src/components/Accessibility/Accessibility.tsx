@@ -32,6 +32,18 @@ import { LiaPagerSolid } from "react-icons/lia";
 import { GrTextAlignLeft, GrTextAlignRight } from "react-icons/gr";
 import Icon from "@mdi/react";
 import { HiMagnifyingGlassMinus, HiMagnifyingGlassPlus } from "react-icons/hi2";
+import {
+  AccessibilityStore,
+  createLocalStorageAdapter,
+  FeatureState,
+  getScopedClassNames,
+  hasAnyActiveFeature,
+} from "../../core/store";
+import {
+  HeadingData,
+  collectHeadings,
+  collectLinks,
+} from "../../core/pageStructure";
 
 export interface AccessibilityProps {
   children?: React.ReactNode;
@@ -41,192 +53,74 @@ export interface AccessibilityProps {
   maxFontSize?: number;
 }
 
-export interface HeadingData {
-  tagName: string;
-  innerText: string;
-  innerTexts: string[];
-  children: HeadingData[];
-}
-
 const Accessibility: React.FC<AccessibilityProps> = ({
   children,
   theme = "mui",
   lang = "en",
   excludedFeatures = [],
-  maxFontSize = null,
+  maxFontSize = 24,
 }) => {
-  const ref = useRef(null);
-  const [bigCursor, setBigCursor] = useState<boolean>(false);
-  const [highlightLink, setHighlightLink] = useState<boolean>(false);
-  const [increasedLetterSpace, setIncreasedLetterSpace] =
-    useState<boolean>(false);
-  const [increasedLineHeight, setIncreasedLineHeight] =
-    useState<boolean>(false);
-  const [hideImage, setHideImage] = useState<boolean>(false);
-  const [classes, setClasses] = useState<Array<string>>([]);
+  const ref = useRef<HTMLDivElement | null>(null);
+  const storeRef = useRef<AccessibilityStore | null>(null);
+  const [state, setState] = useState<FeatureState>({
+    [Types.BIG_CURSOR]: false,
+    [Types.READING_MASK]: false,
+    [Types.HIGHLIGHT_LINK]: false,
+    [Types.HIDE_IMAGE]: false,
+    [Types.INCREASE_LETTER_SPACE]: false,
+    [Types.INCREASE_LINE_HEIGHT]: false,
+    [Types.DARK_CONTRAST]: false,
+    [Types.LIGHT_CONTRAST]: false,
+    [Types.INVERT_COLOR]: false,
+    [Types.PAGE_STRUCTURE]: false,
+    [Types.LEFT_ALIGN]: false,
+    [Types.RIGHT_ALIGN]: false,
+    [Types.LOW_SATURATION]: false,
+    [Types.HIGH_SATURATION]: false,
+    [Types.DESATURATE]: false,
+    [Types.MAGNIFY]: false,
+  });
   const [mouseYPosition, setMouseYPosition] = useState<number>(0);
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [readingMask, setReadingMask] = useState<boolean>(false);
-  const [darkContrast, setDarkContrast] = useState<boolean>(false);
-  const [lightContrast, setLightContrast] = useState<boolean>(false);
-  const [invertColor, setInvertColor] = useState<boolean>(false);
   const [isPageStructureOpen, setIsPageStructureOpen] =
     useState<boolean>(false);
   const [links, setLinks] = useState<{ href: string; text: string }[]>([]);
   const [headings, setHeadings] = useState<HeadingData[]>([]);
-  const [shouldLeftAlign, setShouldLeftAlign] = useState<boolean>(false);
-  const [shouldRightAlign, setShouldRightAlign] = useState<boolean>(false);
-  const [lowSaturation, setLowSaturation] = useState<boolean>(false);
-  const [highSaturation, setHighSaturation] = useState<boolean>(false);
-  const [desaturation, setDesaturation] = useState<boolean>(false);
-  const [magnify, setMagnify] = useState<boolean>(false);
-
-  const toggleState = () => {
-    setIsOpen(prevState => !prevState);
-  };
-
-  const handleKeyboardEvent = useCallback((event: KeyboardEvent) => {
-    if (event.ctrlKey && event.key === 'u') {
-      toggleState();
-    }
-  }, [isOpen]);
 
   useEffect(() => {
-    document.addEventListener('keydown', handleKeyboardEvent);
+    const store = new AccessibilityStore(
+      {
+        document,
+        variant: "package",
+        maxFontSize,
+      },
+      createLocalStorageAdapter(window.localStorage),
+    );
+    storeRef.current = store;
+
+    const unsubscribe = store.subscribe((nextState) => {
+      setState(nextState);
+    });
+
+    void store.init();
 
     return () => {
-      document.removeEventListener('keydown', handleKeyboardEvent);
+      unsubscribe();
+      store.destroy();
     };
   }, []);
 
   useEffect(() => {
-    const newClasses: Set<string> = new Set<string>();
-    if (bigCursor) newClasses.add("cursor");
-    if (highlightLink) newClasses.add("highlight-link");
-    if (hideImage) newClasses.add("hide-image");
-    if (increasedLetterSpace) newClasses.add("increased-letter-space");
-    if (increasedLineHeight) newClasses.add("increased-line-height");
-    if (shouldLeftAlign) newClasses.add("left-align");
-    if (shouldRightAlign) newClasses.add("right-align");
-    if (lowSaturation) newClasses.add("low-saturation");
-    if (highSaturation) newClasses.add("high-saturation");
-    if (desaturation) newClasses.add("desaturation");
-    if (magnify) newClasses.add("magnify");
-    setClasses(Array.from(newClasses));
-  }, [
-    bigCursor,
-    highlightLink,
-    hideImage,
-    increasedLetterSpace,
-    increasedLineHeight,
-    shouldLeftAlign,
-    shouldRightAlign,
-    lowSaturation,
-    highSaturation,
-    desaturation,
-    magnify,
-  ]);
+    storeRef.current?.setScopeElement(ref.current);
+  });
 
   useEffect(() => {
-    setMagnify(!!localStorage.getItem("magnify"));
-  }, []);
-
-  useEffect(() => {
-    setBigCursor(!!localStorage.getItem("bigCursor"));
-  }, []);
-
-  useEffect(() => {
-    setReadingMask(!!localStorage.getItem("readingMask"));
-  }, []);
-
-  useEffect(() => {
-    setHighlightLink(!!localStorage.getItem("highlightLink"));
-  }, []);
-
-  useEffect(() => {
-    setHideImage(!!localStorage.getItem("hideImage"));
-  }, []);
-
-  useEffect(() => {
-    setIncreasedLetterSpace(!!localStorage.getItem("increasedLetterSpace"));
-  }, []);
-
-  useEffect(() => {
-    setIncreasedLineHeight(!!localStorage.getItem("increasedLineHeight"));
-  }, []);
-
-  useEffect(() => {
-    setDarkContrast(!!localStorage.getItem("darkContrast"));
-  }, []);
-
-  useEffect(() => {
-    setLightContrast(!!localStorage.getItem("lightContrast"));
-  }, []);
-
-  useEffect(() => {
-    setInvertColor(!!localStorage.getItem("invertColor"));
-  }, []);
-
-  useEffect(() => {
-    setShouldLeftAlign(!!localStorage.getItem("leftAlign"));
-  }, []);
-
-  useEffect(() => {
-    setShouldRightAlign(!!localStorage.getItem("rightAlign"));
-  }, []);
-
-  useEffect(() => {
-    setLowSaturation(!!localStorage.getItem("lowSaturation"));
-  }, []);
-
-  useEffect(() => {
-    setHighSaturation(!!localStorage.getItem("highSaturation"));
-  }, []);
-
-  useEffect(() => {
-    setDesaturation(!!localStorage.getItem("desaturation"));
-  }, []);
-
-  const handleBigCursorChange = useCallback(() => {
-    bigCursor
-      ? localStorage.removeItem("bigCursor")
-      : localStorage.setItem("bigCursor", "1");
-    setBigCursor(!bigCursor);
-  }, [bigCursor]);
-
-  const handleReadingMask = useCallback(() => {
-    readingMask
-      ? localStorage.removeItem("readingMask")
-      : localStorage.setItem("readingMask", "1");
-    localStorage.removeItem("darkContrast");
-    localStorage.removeItem("lightContrast");
-    localStorage.removeItem("invertColor");
-    setReadingMask(!readingMask);
-    setDarkContrast(false);
-    setInvertColor(false);
-    setLightContrast(false);
-    setLowSaturation(false);
-    setDesaturation(false);
-    setHighSaturation(false);
-  }, [readingMask]);
-
-  const handleLinkHighlightingChange = useCallback(() => {
-    highlightLink
-      ? localStorage.removeItem("highlightLink")
-      : localStorage.setItem("highlightLink", "1");
-    setHighlightLink(!highlightLink);
-  }, [highlightLink]);
-
-  const handleHideImage = useCallback(() => {
-    hideImage
-      ? localStorage.removeItem("hideImage")
-      : localStorage.setItem("hideImage", "1");
-    setHideImage(!hideImage);
-  }, [hideImage]);
+    storeRef.current?.setMaxFontSize(maxFontSize);
+  }, [maxFontSize]);
 
   const handleMouseMove = useCallback(
     (event: React.MouseEvent<HTMLDivElement | HTMLElement>) => {
-      const bodyHeight = ref.current ? ref.current["clientHeight"] : null;
+      const bodyHeight = ref.current?.clientHeight || null;
       if (bodyHeight && bodyHeight - event.clientY <= 50) {
         setMouseYPosition(bodyHeight - 50);
         return;
@@ -236,301 +130,34 @@ const Accessibility: React.FC<AccessibilityProps> = ({
     [],
   );
 
-  const handleLetterSpace = useCallback(() => {
-    increasedLetterSpace
-      ? localStorage.removeItem("increasedLetterSpace")
-      : localStorage.setItem("increasedLetterSpace", "1");
-    setIncreasedLetterSpace(!increasedLetterSpace);
-  }, [increasedLetterSpace]);
-
-  const handleLineHeight = useCallback(() => {
-    increasedLineHeight
-      ? localStorage.removeItem("increasedLineHeight")
-      : localStorage.setItem("increasedLineHeight", "1");
-    setIncreasedLineHeight(!increasedLineHeight);
-  }, [increasedLineHeight]);
-
-  const handleDarkContrast = useCallback(() => {
-    darkContrast
-      ? localStorage.removeItem("darkContrast")
-      : localStorage.setItem("darkContrast", "1");
-    localStorage.removeItem("readingMask");
-    localStorage.removeItem("lightContrast");
-    localStorage.removeItem("invertColor");
-    localStorage.removeItem("lowSaturation");
-    localStorage.removeItem("highSaturation");
-    localStorage.removeItem("desaturation");
-    setDarkContrast(!darkContrast);
-    setLightContrast(false);
-    setInvertColor(false);
-    setReadingMask(false);
-    setLowSaturation(false);
-    setDesaturation(false);
-    setHighSaturation(false);
-  }, [darkContrast]);
-
-  const handleLightContrast = useCallback(() => {
-    lightContrast
-      ? localStorage.removeItem("lightContrast")
-      : localStorage.setItem("lightContrast", "1");
-    localStorage.removeItem("darkContrast");
-    localStorage.removeItem("readingMask");
-    localStorage.removeItem("invertColor");
-    localStorage.removeItem("lowSaturation");
-    localStorage.removeItem("highSaturation");
-    localStorage.removeItem("desaturation");
-    setLightContrast(!lightContrast);
-    setDarkContrast(false);
-    setInvertColor(false);
-    setReadingMask(false);
-    setLowSaturation(false);
-    setDesaturation(false);
-    setHighSaturation(false);
-  }, [lightContrast]);
-
-  const handleInvertColor = useCallback(() => {
-    invertColor
-      ? localStorage.removeItem("invertColor")
-      : localStorage.setItem("invertColor", "1");
-    localStorage.removeItem("darkContrast");
-    localStorage.removeItem("lightContrast");
-    localStorage.removeItem("readingMask");
-    localStorage.removeItem("lowSaturation");
-    localStorage.removeItem("highSaturation");
-    localStorage.removeItem("desaturation");
-    setInvertColor(!invertColor);
-    setLightContrast(false);
-    setDarkContrast(false);
-    setReadingMask(false);
-    setLowSaturation(false);
-    setDesaturation(false);
-    setHighSaturation(false);
-  }, [invertColor]);
-
-  const handleLowSaturation = useCallback(() => {
-    lowSaturation
-      ? localStorage.removeItem("lowSaturation")
-      : localStorage.setItem("lowSaturation", "1");
-    localStorage.removeItem("darkContrast");
-    localStorage.removeItem("lightContrast");
-    localStorage.removeItem("readingMask");
-    localStorage.removeItem("highSaturation");
-    localStorage.removeItem("desaturation");
-    setLowSaturation(!lowSaturation);
-    setInvertColor(false);
-    setLightContrast(false);
-    setDarkContrast(false);
-    setReadingMask(false);
-    setDesaturation(false);
-    setHighSaturation(false);
-  }, [lowSaturation]);
-
-  const handleHighSaturation = useCallback(() => {
-    highSaturation
-      ? localStorage.removeItem("highSaturation")
-      : localStorage.setItem("highSaturation", "1");
-    localStorage.removeItem("darkContrast");
-    localStorage.removeItem("lightContrast");
-    localStorage.removeItem("readingMask");
-    localStorage.removeItem("lowSaturation");
-    localStorage.removeItem("desaturation");
-    setHighSaturation(!highSaturation);
-    setInvertColor(false);
-    setLightContrast(false);
-    setDarkContrast(false);
-    setReadingMask(false);
-    setDesaturation(false);
-    setLowSaturation(false);
-  }, [highSaturation]);
-
-  const handleDesaturation = useCallback(() => {
-    desaturation
-      ? localStorage.removeItem("desaturation")
-      : localStorage.setItem("desaturation", "1");
-    localStorage.removeItem("darkContrast");
-    localStorage.removeItem("lightContrast");
-    localStorage.removeItem("readingMask");
-    localStorage.removeItem("lowSaturation");
-    localStorage.removeItem("desaturation");
-    setInvertColor(false);
-    setLightContrast(false);
-    setDarkContrast(false);
-    setReadingMask(false);
-    setDesaturation(!desaturation);
-    setLowSaturation(false);
-    setHighSaturation(false);
-  }, [desaturation]);
-
-  const getTextContent = useCallback((element: Element): string => {
-    let text = "";
-    element.childNodes.forEach((node) => {
-      if (node.nodeType === Node.TEXT_NODE) {
-        text += node.textContent;
-      } else if (node.nodeType === Node.ELEMENT_NODE) {
-        text += getTextContent(node as Element);
-      }
-    });
-    return text.trim();
+  const handleFeatureToggle = useCallback((feature: Types) => {
+    void storeRef.current?.toggle(feature);
   }, []);
-
-  const getLinks = useCallback(() => {
-    const links = document.querySelectorAll("a");
-    const data: { href: string; text: string }[] = [];
-
-    links.forEach((link) => {
-      const href = link.getAttribute("href");
-      const text = getTextContent(link);
-
-      if (href) {
-        data.push({ href, text });
-      }
-    });
-
-    return data;
-  }, [getTextContent]);
-
-  const getHeadingsData = useCallback((node: HTMLElement): HeadingData => {
-    const nodeData: HeadingData = {
-      tagName: node.tagName.toLowerCase(),
-      innerText: node.innerText,
-      innerTexts: [],
-      children: [],
-    };
-
-    const childNodesArray = Array.from(node.childNodes); // Convert to array
-
-    for (const childNode of childNodesArray) {
-      if (childNode.nodeType === Node.ELEMENT_NODE) {
-        const element = childNode as HTMLElement;
-        if (/^H\d$/.test(element.tagName)) {
-          nodeData.children.push(getHeadingsData(element));
-        } else {
-          nodeData.children = nodeData.children.concat(
-            getHeadingsData(element).children,
-          );
-        }
-      } else if (childNode.nodeType === Node.TEXT_NODE) {
-        const textContent =
-          (childNode.textContent && childNode.textContent.trim()) || "";
-        if (textContent !== "") {
-          nodeData.innerTexts.push(textContent);
-        }
-      }
-    }
-
-    return nodeData;
-  }, []);
-
-  const getHeadings = useCallback((): HeadingData[] => {
-    const headings = document.querySelectorAll("h1, h2, h3, h4, h5, h6");
-    const headingsData: HeadingData[] = [];
-
-    headings.forEach((heading) => {
-      headingsData.push(getHeadingsData(heading as HTMLElement));
-    });
-
-    return headingsData;
-  }, [getHeadingsData]);
 
   const handlePageStructureOpening = useCallback(() => {
     if (!isPageStructureOpen) {
-      const links = getLinks();
-      const headingsData = getHeadings();
-      setLinks(links);
+      const nextLinks = collectLinks(document);
+      const headingsData = collectHeadings(document);
+      setLinks(nextLinks);
       setHeadings(headingsData);
     } else {
       setLinks([]);
       setHeadings([]);
     }
     setIsPageStructureOpen(!isPageStructureOpen);
-  }, [isPageStructureOpen, getHeadingsData, getHeadings, getLinks]);
-
-  const handleLeftAlign = useCallback(() => {
-    shouldLeftAlign
-      ? localStorage.removeItem("leftAlign")
-      : localStorage.setItem("leftAlign", "1");
-    localStorage.removeItem("rightAlign");
-    setShouldLeftAlign(!shouldLeftAlign);
-    setShouldRightAlign(false);
-  }, [shouldLeftAlign]);
-
-  const handleRightAlign = useCallback(() => {
-    shouldRightAlign
-      ? localStorage.removeItem("rightAlign")
-      : localStorage.setItem("rightAlign", "1");
-    localStorage.removeItem("leftAlign");
-    setShouldRightAlign(!shouldRightAlign);
-    setShouldLeftAlign(false);
-  }, [shouldRightAlign]);
+  }, [isPageStructureOpen]);
 
   const handleReset = useCallback(() => {
-    setBigCursor(false);
-    setReadingMask(false);
-    setHighlightLink(false);
-    setHideImage(false);
-    setHighlightLink(false);
-    setIncreasedLineHeight(false);
-    setIncreasedLetterSpace(false);
-    setDarkContrast(false);
-    setLightContrast(false);
-    setInvertColor(false);
     setIsPageStructureOpen(false);
-    setShouldLeftAlign(false);
-    setShouldRightAlign(false);
-    setHighSaturation(false);
-    setLowSaturation(false);
-    setDesaturation(false);
-    setMagnify(false);
-
-    localStorage.removeItem("bigCursor");
-    localStorage.removeItem("readingMask");
-    localStorage.removeItem("highlightLink");
-    localStorage.removeItem("hideImage");
-    localStorage.removeItem("increasedLetterSpace");
-    localStorage.removeItem("increasedLineHeight");
-    localStorage.removeItem("darkContrast");
-    localStorage.removeItem("lightContrast");
-    localStorage.removeItem("invertColor");
-    localStorage.removeItem("leftAlign");
-    localStorage.removeItem("rightAlign");
-    localStorage.removeItem("lowSaturation");
-    localStorage.removeItem("highSaturation");
-    localStorage.removeItem("desaturation");
-    localStorage.removeItem("magnify");
+    setLinks([]);
+    setHeadings([]);
+    void storeRef.current?.reset();
   }, []);
-
-  const handleMagnify = useCallback(() => {
-    magnify
-      ? localStorage.removeItem("magnify")
-      : localStorage.setItem("magnify", "1");
-    setMagnify(!magnify);
-  }, [magnify]);
-
-  useEffect(() => {
-    magnify
-      ? (document.documentElement.style.fontSize = `${
-          maxFontSize ? maxFontSize : 24
-        }px`)
-      : (document.documentElement.style.fontSize = `inherit`);
-  }, [magnify, maxFontSize]);
-
-  useEffect(() => {
-    const bodyClasses = document.body.classList;
-    invertColor
-      ? bodyClasses.add("invert-color")
-      : bodyClasses.remove("invert-color");
-    lightContrast
-      ? bodyClasses.add("light-contrast")
-      : bodyClasses.remove("light-contrast");
-    darkContrast
-      ? bodyClasses.add("dark-contrast")
-      : bodyClasses.remove("dark-contrast");
-  }, [invertColor, darkContrast, lightContrast]);
 
   const features: Feature[] = [
     {
-      feature: bigCursor,
-      handler: handleBigCursorChange,
+      feature: state[Types.BIG_CURSOR],
+      handler: () => handleFeatureToggle(Types.BIG_CURSOR),
       icon:
         theme === "bootstrap" ? (
           <FaMousePointer size={30} />
@@ -541,8 +168,8 @@ const Accessibility: React.FC<AccessibilityProps> = ({
       text: translation[lang].bigCursor,
     },
     {
-      feature: highlightLink,
-      handler: handleLinkHighlightingChange,
+      feature: state[Types.HIGHLIGHT_LINK],
+      handler: () => handleFeatureToggle(Types.HIGHLIGHT_LINK),
       icon:
         theme === "bootstrap" ? (
           <FaLink size={30} />
@@ -553,8 +180,8 @@ const Accessibility: React.FC<AccessibilityProps> = ({
       text: translation[lang].highlightLink,
     },
     {
-      feature: readingMask,
-      handler: handleReadingMask,
+      feature: state[Types.READING_MASK],
+      handler: () => handleFeatureToggle(Types.READING_MASK),
       icon:
         theme === "bootstrap" ? (
           <MdOutlineSplitscreen size={30} />
@@ -565,8 +192,8 @@ const Accessibility: React.FC<AccessibilityProps> = ({
       text: translation[lang].readingMask,
     },
     {
-      feature: hideImage,
-      handler: handleHideImage,
+      feature: state[Types.HIDE_IMAGE],
+      handler: () => handleFeatureToggle(Types.HIDE_IMAGE),
       icon:
         theme === "bootstrap" ? (
           <LuImageOff size={30} />
@@ -577,8 +204,8 @@ const Accessibility: React.FC<AccessibilityProps> = ({
       text: translation[lang].hideImage,
     },
     {
-      feature: increasedLetterSpace,
-      handler: handleLetterSpace,
+      feature: state[Types.INCREASE_LETTER_SPACE],
+      handler: () => handleFeatureToggle(Types.INCREASE_LETTER_SPACE),
       icon:
         theme === "bootstrap" ? (
           <FaArrowsAltH size={30} />
@@ -589,8 +216,8 @@ const Accessibility: React.FC<AccessibilityProps> = ({
       text: translation[lang].increaseLetterSpace,
     },
     {
-      feature: increasedLineHeight,
-      handler: handleLineHeight,
+      feature: state[Types.INCREASE_LINE_HEIGHT],
+      handler: () => handleFeatureToggle(Types.INCREASE_LINE_HEIGHT),
       icon:
         theme === "bootstrap" ? (
           <FaArrowsAltV size={30} />
@@ -601,8 +228,8 @@ const Accessibility: React.FC<AccessibilityProps> = ({
       text: translation[lang].increaseLineHeight,
     },
     {
-      feature: darkContrast,
-      handler: handleDarkContrast,
+      feature: state[Types.DARK_CONTRAST],
+      handler: () => handleFeatureToggle(Types.DARK_CONTRAST),
       icon:
         theme === "bootstrap" ? (
           <ImContrast size={30} />
@@ -613,8 +240,8 @@ const Accessibility: React.FC<AccessibilityProps> = ({
       text: translation[lang].darkContrast,
     },
     {
-      feature: lightContrast,
-      handler: handleLightContrast,
+      feature: state[Types.LIGHT_CONTRAST],
+      handler: () => handleFeatureToggle(Types.LIGHT_CONTRAST),
       icon:
         theme === "bootstrap" ? (
           <ImContrast size={30} />
@@ -625,8 +252,8 @@ const Accessibility: React.FC<AccessibilityProps> = ({
       text: translation[lang].lightContrast,
     },
     {
-      feature: invertColor,
-      handler: handleInvertColor,
+      feature: state[Types.INVERT_COLOR],
+      handler: () => handleFeatureToggle(Types.INVERT_COLOR),
       icon:
         theme === "bootstrap" ? (
           <MdInvertColors size={30} />
@@ -649,8 +276,8 @@ const Accessibility: React.FC<AccessibilityProps> = ({
       text: translation[lang].pageStructure,
     },
     {
-      feature: shouldLeftAlign,
-      handler: handleLeftAlign,
+      feature: state[Types.LEFT_ALIGN],
+      handler: () => handleFeatureToggle(Types.LEFT_ALIGN),
       icon:
         theme === "bootstrap" ? (
           <GrTextAlignLeft size={30} />
@@ -661,8 +288,8 @@ const Accessibility: React.FC<AccessibilityProps> = ({
       text: translation[lang].leftAlign,
     },
     {
-      feature: shouldRightAlign,
-      handler: handleRightAlign,
+      feature: state[Types.RIGHT_ALIGN],
+      handler: () => handleFeatureToggle(Types.RIGHT_ALIGN),
       icon:
         theme === "bootstrap" ? (
           <GrTextAlignRight size={30} />
@@ -673,8 +300,8 @@ const Accessibility: React.FC<AccessibilityProps> = ({
       text: translation[lang].rightAlign,
     },
     {
-      feature: lowSaturation,
-      handler: handleLowSaturation,
+      feature: state[Types.LOW_SATURATION],
+      handler: () => handleFeatureToggle(Types.LOW_SATURATION),
       icon:
         theme === "bootstrap" ? (
           <MdInvertColors size={30} />
@@ -685,8 +312,8 @@ const Accessibility: React.FC<AccessibilityProps> = ({
       text: translation[lang].lowSaturation,
     },
     {
-      feature: highSaturation,
-      handler: handleHighSaturation,
+      feature: state[Types.HIGH_SATURATION],
+      handler: () => handleFeatureToggle(Types.HIGH_SATURATION),
       icon:
         theme === "bootstrap" ? (
           <MdInvertColors size={30} />
@@ -697,8 +324,8 @@ const Accessibility: React.FC<AccessibilityProps> = ({
       text: translation[lang].highSaturation,
     },
     {
-      feature: desaturation,
-      handler: handleDesaturation,
+      feature: state[Types.DESATURATE],
+      handler: () => handleFeatureToggle(Types.DESATURATE),
       icon:
         theme === "bootstrap" ? (
           <MdInvertColors size={30} />
@@ -709,16 +336,16 @@ const Accessibility: React.FC<AccessibilityProps> = ({
       text: translation[lang].desaturate,
     },
     {
-      feature: magnify,
-      handler: handleMagnify,
+      feature: state[Types.MAGNIFY],
+      handler: () => handleFeatureToggle(Types.MAGNIFY),
       icon:
         theme === "bootstrap" ? (
-          magnify ? (
+          state[Types.MAGNIFY] ? (
             <HiMagnifyingGlassMinus size={30} />
           ) : (
             <HiMagnifyingGlassPlus size={30} />
           )
-        ) : magnify ? (
+        ) : state[Types.MAGNIFY] ? (
           <Icon path={mdiMagnifyMinus} size={2} />
         ) : (
           <Icon path={mdiMagnifyPlus} size={2} />
@@ -737,7 +364,7 @@ const Accessibility: React.FC<AccessibilityProps> = ({
         handleMouseMove={handleMouseMove}
         isOpen={isOpen}
         setIsOpen={setIsOpen}
-        classes={classes}
+        classes={getScopedClassNames(state, "package")}
         mouseYPosition={mouseYPosition}
         links={links}
         headings={headings}
@@ -746,24 +373,8 @@ const Accessibility: React.FC<AccessibilityProps> = ({
         features={features.filter((f) => {
           return !excludedFeatures.includes(f.featureName);
         })}
-        resetDisabled={
-          !bigCursor &&
-          !hideImage &&
-          !highlightLink &&
-          !increasedLetterSpace &&
-          !increasedLineHeight &&
-          !readingMask &&
-          !darkContrast &&
-          !lightContrast &&
-          !invertColor &&
-          !isPageStructureOpen &&
-          !shouldLeftAlign &&
-          !shouldRightAlign &&
-          !lowSaturation &&
-          !highSaturation &&
-          !desaturation &&
-          !magnify
-        }
+        resetDisabled={!hasAnyActiveFeature(state) && !isPageStructureOpen}
+        wrapperRef={ref}
       />
     </>
   );

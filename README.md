@@ -62,10 +62,47 @@ Disclaimer: It will not solve all accessibility issues in the application. Only 
 - `dark-contrast-border`: When the app is in `Dark Contrast`, if you want any component to have white border add this class to the classname of the component.
 - `light-contrast-border`: When the app is in `Light Contrast`, if you want any component to have black border add this class to the classname of the component.
 
+## Chrome Extension
+
+This repository now supports a second output target: a Chrome Manifest V3 extension that injects the accessibility controls into the active tab.
+
+### Build the extension
+
+- Run `npm run build`
+- Load the [`chrome-extension`](./chrome-extension) directory as an unpacked extension in Chrome
+
+### Extension behavior
+
+- The extension is action-triggered and injects only after the toolbar icon is clicked
+- The injected UI is isolated from the host page and stores its state in `chrome.storage.local`
+- The npm package API remains available for React applications
+
+## Development
+
+### Test
+
+- Run `npm test` to execute the shared core tests with Vitest
+- Run `npm run test:watch` during local development
+
+### Build targets
+
+- Run `npm run build:package` to build only the npm package into `dist`
+- Run `npm run build:extension` to build only the Chrome extension artifacts into `chrome-extension`
+- Run `npm run build` to build both targets in sequence
+
+### Release checklist
+
+- Run `npm test`
+- Run `npm run build`
+- Verify the npm package output in `dist`
+- Reload the unpacked extension from `chrome-extension` and smoke test it on a normal `https://` page
+- Publish the package only from the verified `dist` output
+
 ## Authors and acknowledgment
 
 - [Nahid Islam](https://github.com/nahid1991)
 - [Adeline Silva Schäfer](https://github.com/adelinerd)
+- [Kazi Rezoanur Rahman](https://github.com/RezoanurRahman)
 
 ### Acknowledgment
 
@@ -77,6 +114,7 @@ Your feedback is very valuable to us. Please email us in one of the emails. Look
 
 - <a href="mailto:nahidshaiket10300@gmail.com">nahidshaiket10300@gmail.com</a>
 - <a href="mailto:adeline.schaefer@iese.fraunhofer.de">adeline.schaefer@iese.fraunhofer.de </a>
+- <a href="mailto:rahmanrezoanur@gmail.com">rahmanrezoanur@gmail.com</a>
 
 ## Evaluation
 

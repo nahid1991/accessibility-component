@@ -8,7 +8,7 @@ import {
   List,
   ListItem,
 } from "@mui/material";
-import { HeadingData } from "../Accessibility";
+import { HeadingData } from "../../../core/pageStructure";
 import HeadingTree from "./HeadingTree";
 import { translation } from "../Language";
 

@@ -2,7 +2,7 @@ import React from "react";
 import { Button, Col, Container, Row } from "react-bootstrap";
 import ReadingMask from "../../ReadingMask";
 import { BiAccessibility } from "react-icons/bi";
-import { HeadingData } from "../../Accessibility";
+import { HeadingData } from "../../../../core/pageStructure";
 import PageStructure from "../../PageStructure/PageStructure";
 import { translation } from "../../Language";
 import { Feature, Types } from "../../types";
@@ -22,6 +22,7 @@ interface BootstrapInterface {
   language?: string;
   features?: Feature[];
   resetDisabled?: boolean;
+  wrapperRef?: React.Ref<HTMLDivElement>;
 }
 
 const Bootstrap: React.FC<BootstrapInterface> = React.forwardRef<
@@ -42,8 +43,9 @@ const Bootstrap: React.FC<BootstrapInterface> = React.forwardRef<
       language = "en",
       features = [],
       resetDisabled = false,
+      wrapperRef,
     },
-    ref,
+    _ref,
   ) => {
     const bigCursor =
       features.filter((f) => f.featureName === Types.BIG_CURSOR).length > 0 &&
@@ -61,13 +63,9 @@ const Bootstrap: React.FC<BootstrapInterface> = React.forwardRef<
           maxWidth: "100vw",
           minHeight: "100vh",
         }}
-        ref={ref}
+        ref={wrapperRef}
       >
-        {readingMask && (
-          <ReadingMask
-            mousePosition={mouseYPosition}
-          />
-        )}
+        {readingMask && <ReadingMask mousePosition={mouseYPosition} />}
         {isOpen && (
           <Container
             className="left-bar"
@@ -98,7 +96,7 @@ const Bootstrap: React.FC<BootstrapInterface> = React.forwardRef<
                       textAlign: "left",
                     }}
                   >
-                    <span>{translation[language].accessibilityMenu}(ctrl + u)</span>
+                    <span>{translation[language].accessibilityMenu}</span>
                   </Col>
                   <Col
                     md={6}
@@ -134,7 +132,7 @@ const Bootstrap: React.FC<BootstrapInterface> = React.forwardRef<
                       textOverflow: "ellipsis",
                     }}
                     aria-label={f.text}
-                    tabIndex={index+1}
+                    tabIndex={index + 1}
                   >
                     <Container>
                       <Row>

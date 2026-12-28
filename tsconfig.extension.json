@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": false,
+    "declarationDir": null,
+    "emitDeclarationOnly": false
+  },
+  "include": [
+    "src/extension/**/*",
+    "src/core/**/*",
+    "src/components/Accessibility/Language.ts",
+    "src/components/Accessibility/types.ts"
+  ]
+}
